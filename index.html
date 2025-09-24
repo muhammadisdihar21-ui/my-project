@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Game | Javascript</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <style>
+        #timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 25px;
+            font-family: arial, sans-serif;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Memory Game By Isdihar</h2>
+        <div id="tutorial" class="tutorial">
+            <h2>tutorial</h2>
+            <p>1. Cocokkan dua emoji yang sama untuk memenangkan permainan.</p>
+            <p>2. Jika dua kotak emoji yang sama ditemukan, kotak akan tetap terbuka.</p>
+            <p>3. Jika tidak, kotak akan kembali tertutup.</p>
+            <p>4. Buka semua kotak untuk memenangkan permainan.</p>
+            <p>5. Lakukan sebelum waktu permainan habis.</p>
+            <button id="startButton" class="startButton">Start Game</button>
+        </div>
+        <div id="game" class="game"></div>
+        <button id="resetButton" class="reset">Reset Game</button>
+    </div>
+    <img id="winnerGif" src="akuwin.gif" style="display: none;" alt="Winner Gif">
+    <img id="gameOverGif" src="gameover.gif" style="display: none;" alt="Game Over Gif">
+    <div id="timer">
+        Time Left: 40 seconds
+    </div>
+    <audio id="clickSound" src="click.wav"></audio>
+    <audio id="winSound" src="winner.mp3"></audio>
+    <audio id="gameOverSound" src="gameover.mp3"></audio>
+    <audio id="matchSound" src="wincouple.wav"></audio>
+    <audio id="backgroundSound" src="gamemusik.mp3" loop></audio>
+    <audio id="startGame" src="startgame.mp3"></audio>
+    <audio id="resetSound" src="resetgame.wav"></audio>
+    <script>
+        let isGameOver = false;
+        let hasWon = false;
+        const emojis = ["😊","😊","😂","😂","🤣","🤣","❤️","❤️","👍","👍","😍","😍","😎","😎","😱","😱"];
+        var shuf_emojis = emojis.sort(() => (Math.random() > .5) ? 2 : -1);
+        for (var i = 0; i<emojis.length; i++) {
+            let box = document.createElement('div')
+            box.className = 'item';
+            box.innerHTML = shuf_emojis[i]
+            const clickSoundClone = document.getElementById('clickSound');
+            const winSound = document.getElementById('winSound');
+            const gameOverSound = document.getElementById('gameOverSound');
+            const matchSound = document.getElementById('matchSound');
+            const gameSound = document.getElementById('gameSound');
+            const tutorial = document.getElementById('tutorial');
+            const game = document.getElementById('game');
+            const startButton = document.getElementById('startButton');
+            const startGame = document.getElementById('startGame');
+            const backgroundSound = document.getElementById('backgroundSound');
+            const resetGame = document.getElementById('resetGame');
+            const resetSound = document.getElementById('resetSound');
+            const resetButton = document.getElementById('resetButton');
+            box.onclick = function() {
+                if (isGameOver) {
+                    return;
+                }
+                const clickSoundClone = clickSound.cloneNode();
+                clickSoundClone.play();
+                this.classList.add('boxOpen')
+                setTimeout(function() {
+                    if(document.querySelectorAll('.boxOpen').length > 1) {
+                        if(document.querySelectorAll('.boxOpen')[0].innerHTML == document.querySelectorAll('.boxOpen')[1].innerHTML) {
+                            document.querySelectorAll('.boxOpen')[0].classList.add('boxMatch')
+                            document.querySelectorAll('.boxOpen')[1].classList.add('boxMatch')
+                            document.querySelectorAll('.boxOpen')[1].classList.remove('boxOpen')
+                            document.querySelectorAll('.boxOpen')[0].classList.remove('boxOpen')
+                            matchSound.play();
+                            if(document.querySelectorAll('.boxMatch').length == emojis.length){
+                                hasWon = true;
+                                clearInterval(timer);
+                                winSound.play();
+                                backgroundSound.pause();
+                                backgroundSound.currentTime = 0;
+                                let winnerGif = document.createElement('img');
+                                winnerGif.src = './akuwin.gif';
+                                winnerGif.style.position = 'absolute';
+                                winnerGif.style.top = '50%';
+                                winnerGif.style.left = '50%';
+                                winnerGif.style.transform = 'translate(-50%, -50%)';
+                                winnerGif.style.width = '800px';
+                                winnerGif.style.height = 'auto';
+                                document.querySelector('.game').appendChild(winnerGif);
+                            }
+                        } else {
+                            document.querySelectorAll('.boxOpen')[1].classList.remove('boxOpen')
+                            document.querySelectorAll('.boxOpen')[0].classList.remove('boxOpen')
+                        }
+                    }
+                },500)
+            }
+            document.querySelector('.game').appendChild(box);
+        }
+        window.onload = function() {
+        startButton.addEventListener('click', function () {
+            startGame.play();
+            tutorial.style.display = 'none';
+            game.style.display = 'flex';
+            if (backgroundSound) {
+                backgroundSound.play().catch(error => {
+            console.log("Autoplay tidak diizinkan oleh browser. Klik di layar untuk memulai audio.");
+        });
+        
+        resetButton.addEventListener('click', function () {
+            resetSound.play();
+            setTimeout(function () {
+                window.location.reload();
+            }, 500);
+        });
+            
+        let timeLimit = 40;
+        let timerElement = document.getElementById('timer');
+        let timer = setInterval(function() {
+            if (timeLimit > 0 && !hasWon) {
+                timeLimit--;
+                timerElement.innerHTML = "Time left: " + timeLimit + " seconds";
+            }
+            else if (timeLimit === 0 && !hasWon) {
+                isGameOver = true;
+                clearInterval(timer);
+                gameOverSound.play();
+                gameOver();
+            }
+            
+        }, 1000);
+
+        }
+        });
+        };
+        
+        function gameOver() {
+            backgroundSound.pause();
+            backgroundSound.currentTime = 0;
+            if (!hasWon) {
+            document.querySelector('.game').innerHTML;
+            let gameOverGif = document.createElement('img');
+            gameOverGif.src = './gameover.gif';
+            gameOverGif.style.position = 'absolute';
+            gameOverGif.style.top = '50%';
+            gameOverGif.style.left = '50%';
+            gameOverGif.style.transform = 'translate(-50%, -50%)';
+            gameOverGif.style.width = '800px';
+            gameOverGif.style.height = 'auto';
+            document.querySelector('.game').appendChild(gameOverGif);
+        }
+        }
+    </script>
+</body>
+</html>
